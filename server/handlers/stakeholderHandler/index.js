@@ -93,26 +93,25 @@ const stakeholderDelete = async function (req, res) {
 };
 
 const stakeholderUpdate = async function (req, res) {
-  const requestObject = await updateStakeholderSchema.validateAsync(req.body, {
-    abortEarly: false,
-  });
-
   // PATCH /stakeholders/:id takes the id from the path; PATCH /stakeholders
   // still reads it from the body
   const { id: pathId } = req.params;
-  if (pathId && requestObject.id && requestObject.id !== pathId) {
+  if (pathId && req.body.id && req.body.id !== pathId) {
     throw new HttpError(400, 'id in the body does not match the id in the path');
   }
-  const id = pathId || requestObject.id;
-  if (!id) {
-    throw new HttpError(422, '"id" is required');
+
+  const requestObject = await updateStakeholderSchema.validateAsync(
+    pathId ? { ...req.body, id: pathId } : req.body,
+    { abortEarly: false },
+  );
+
+  // a reason only belongs to a rejected stakeholder
+  if (requestObject.status && requestObject.status !== 'rejected') {
+    requestObject.rejection_reason = null;
   }
 
   const stakeholderService = new StakeholderService();
-  const result = await stakeholderService.updateStakeholder({
-    ...requestObject,
-    id,
-  });
+  const result = await stakeholderService.updateStakeholder(requestObject);
 
   res.status(200).json(result);
 };

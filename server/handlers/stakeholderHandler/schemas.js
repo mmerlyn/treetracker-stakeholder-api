@@ -38,7 +38,7 @@ const stakeholderDeleteSchema = Joi.object({
 }).unknown(false);
 
 const updateStakeholderSchema = Joi.object({
-  id: Joi.string().uuid(),
+  id: Joi.string().uuid().required(),
   email: Joi.string().email(),
   org_name: Joi.string(),
   first_name: Joi.string(),
@@ -55,6 +55,7 @@ const updateStakeholderSchema = Joi.object({
   rejection_reason: Joi.string().when('status', {
     is: 'rejected',
     then: Joi.required(),
+    otherwise: Joi.valid(null),
   }),
   created_at: Joi.string(),
   updated_at: Joi.string(),

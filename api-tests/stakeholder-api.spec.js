@@ -135,6 +135,44 @@ describe('Stakeholder API tests.', () => {
         });
     });
 
+    it(`Should clear the reason when the stakeholder is active again `, function (done) {
+      request(server)
+        .patch(`/stakeholders/${stakeholderThree.id}`)
+        .send({ status: 'active' })
+        .set('Accept', 'application/json')
+        .expect(200)
+        .end(function (err, res) {
+          if (err) return done(err);
+          expect(res.body.status).to.eql('active');
+          expect(res.body.rejection_reason).to.eql(null);
+          return done();
+        });
+    });
+
+    it(`Should raise validation error with error code 422 -- 'rejection_reason' without the rejected status `, function (done) {
+      request(server)
+        .patch(`/stakeholders/${stakeholderThree.id}`)
+        .send({ rejection_reason: 'Missing documents' })
+        .set('Accept', 'application/json')
+        .expect(422)
+        .end(function (err) {
+          if (err) return done(err);
+          return done();
+        });
+    });
+
+    it(`Should raise validation error with error code 422 -- path id is not a uuid `, function (done) {
+      request(server)
+        .patch(`/stakeholders/not-a-uuid`)
+        .send({ status: 'active' })
+        .set('Accept', 'application/json')
+        .expect(422)
+        .end(function (err) {
+          if (err) return done(err);
+          return done();
+        });
+    });
+
     it(`Should raise error with error code 400 -- body id does not match path id `, function (done) {
       request(server)
         .patch(`/stakeholders/${stakeholderThree.id}`)
